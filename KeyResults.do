@@ -9,9 +9,10 @@ cls
 clear all
 
 *installing relevant packages:
-ssc install ftools
-ssc install reghdfe
-ssc install ppmlhdfe
+require ftools, install
+require reghdfe, install
+require ppmlhdfe, install
+
 
 *importing data:
 use LSOAcompressed, clear
@@ -28,13 +29,14 @@ eststo control
 estpost summarize BIPshare treat2 Blackshare DEshare urban totpop burglary robbery vehiclecrime violentcrime totexclburg if treat2 == 1 //treatment group
 eststo treatment 
 
+*Designing table
 esttab total control treatment, main(mean %15.3fc) aux(sd %15.3fc) ///
 coeflabels(BIPshare "South Asian population" treat2 "Outlier in LA" Blackshare "Share of Black" ///
 DEshare "Share of low-skilled households" urban "Rural(=1 if yes)" totpop "Total Population" ///
 burglary "Burglary" robbery "Robbery" vehiclecrime "Vehicle crime" violentcrime "Violent crime" ///
 totexclburg "Total crime, excluding burglary") ///
 varwidth(36) mtitles("Total" "Control" "Treated")
-
+*Latex table 
 esttab total control treatment using Table1.tex, replace ///
 main(mean %15.3fc) aux(sd %15.3fc) ///
 coeflabels(BIPshare "South Asian population" treat2 "Outlier in LA" Blackshare "Share of Black" ///
@@ -70,11 +72,12 @@ generate anyburg = burglary > 0
 reghdfe anyburg hypgoldprice BIParea interaction i.month, absorb(i.laid lsoaid#c.time lsoaid#c.time2) cluster(lsoaid)
 eststo column5
 
+*Designing table
 esttab column1 column2 column3 column4 column5, ///
 b(%9.3fc) se(%9.3fc) noconstant nodepvars indicate("Month Effects = *month") nostar ///
 coeflabels(hypgoldprice "Gold Price" interaction "Treated neighbourhood*Gold price" BIParea "Treated neighbourhood") ///
 varwidth(33) nomtitles
-
+*Latex table
 esttab column1 column2 column3 column4 column5 using Table2.tex, replace booktabs ///
 b(%9.3f) se(%9.3f) nodepvars nostar stats(N, fmt(%9.0fc) labels("\$N\$")) ///
 obslast noconstant alignment(D{.}{.}{-1}) varwidth(33) ///
